@@ -4,29 +4,29 @@ WORKDIR /app
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    curl \
-    libzip-dev \
-    zip \
-    nodejs \
-    npm
+    git unzip curl libzip-dev zip nodejs npm
 
-# Install Composer
+# Install composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Copy project
+# Copy files
 COPY . .
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader
 
-# Install Node dependencies and build assets
+# Install JS dependencies
 RUN npm install
+
+# Build Vite assets
 RUN npm run build
 
-# Expose port
-EXPOSE 10000
+# Generate Laravel cache
+RUN php artisan config:clear
+RUN php artisan config:cache
+RUN php artisan route:cache
+RUN php artisan view:cache
 
-# Start Laravel
-CMD php artisan serve --host=0.0.0.0 --port=10000
+EXPOSE 8000
+
+CMD php artisan serve --host=0.0.0.0 --port=8000
